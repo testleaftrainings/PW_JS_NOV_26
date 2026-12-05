@@ -1,0 +1,167 @@
+Session Agenda for Week4 Day1 :Frames and Windows
+
+Frames
+Breakout
+Windows 
+                 
+
+Frames:
+-------
+
+An HTML document embedded inside another document using an <iframe> tag. Playwright allows direct 
+interaction with elements inside frames.
+
+
+Frame:
+//iframe -> dom (to view frames)
+view Frame source -> right click
+
+
+Types of Frame
+---------------
+
+1. single Frame
+2. Nested Frame (Frame present inside another frame)
+
+
+ways to handle iFrame:
+------------------------
+
+1) index based - switch to frame with index 
+
+index starts from '0', main page is also considered as a frame at index 0
+ //mP->0 ,f1->1,f2->2,f3->3,f4->4  and so on
+
+ex: 
+const frames = page.frames();
+const frame1 = frames[1];
+await frame1.locator("#Click").click()
+
+
+2) FrameLocator - Locate the frame first and then perform the action
+//FrameLocator().locator().click()
+
+ex:
+await page.frameLocator("(//iframe)[1]").locator("#Click").click()
+
+3) FrameObject:
+
+Returns a Frame object by locating an iframe using its name or URL, allowing you to interact with
+the elements inside that frame.
+
+//Direct Frame Interaction
+
+await page.frame({url:'https://www.leafground.com/default.xhtml'})?.locator("#Click").click()
+
+
+// Store the Frame object in a variable and reuse it for multiple interactions
+
+const frame = page.frame({ url: 'https://www.leafground.com/default.xhtml'});
+await frame?.locator("#Click").click()
+
+Optional chaining (?.) allows safe access to properties or methods by returning undefined instead of
+throwing an error when the object is null or undefined.
+
+?. => optional chaining (checks if value exists - not null/undefined)
+   if (frame) {
+      await frame.locator("#Click").click()
+   } 
+
+methods()
+---------
+
+page.frames()-> frames() method helps to get the collection of frames that is present in a webpage.
+
+page.frame({ name | url }) → Gets the frame object to interact with webelement.
+
+page.frameLocator(selector) → Locates elements inside a frame (recommended).
+
+
+>> Difference between FrameObject and frameLocator
+
+| FrameObject                                     | FrameLocator                                 |
+| ----------------------------------------------- | ---------------------------------------------|
+| Represents the iframe itself.                   | Helps locate elements inside an iframe.      |
+| Get it using `page.frame()`.                    | Get it using `page.frameLocator()`.          |
+| You first get the frame, then locate elements.  | You directly locate elements inside the frame|
+| Less preferred for UI automation.               | Recommended by Playwright for UI automation. |
+| No built-in auto-wait for element interactions. | Automatically waits for the frame and element|
+
+Classroom Activity:
+
+Launch the browser
+Navigate to the URL- https://www.w3schools.com/js/tryit.asp?filename=tryjs_confirm
+Switch to the iFrame containing the "Try it" button
+Ensure the webpage elements are fully loaded (Playwright auto-waits)
+Click the "Try It" button inside the frame
+Handle the Confirm Alert by clicking either "OK" or "Cancel"
+Verify that the appropriate message is displayed on the webpage "You pressed OK!"
+
+Window Handling: Managing and interacting with multiple browser tabs or windows using Page objects, 
+enabling the automation script to switch and perform actions in the correct window.
+
+Window Handling using Event Listener + Promise
+----------------------------------------------
+
+Create Promise - Wait for new window(event listener)
+Trigger Action - Perform Click action
+Resolve Promise - Switch control parent → child window 
+
+
+1) Sequential Approach
+
+Handle windows one by one, waiting for each window/tab to open and complete actions before moving to
+the next.
+Simple, predictable, easy to debug.
+
+
+2) Concurrent Approach
+
+Handle multiple windows/tabs at the same time, without waiting for one to finish before starting another.
+Uses Promise.all() to run multiple operations concurrently.
+
+const [childPage] = await Promise.all([context.waitForEvent('page'),page.locator(`//div[text()="POCO C71 (Desert Gold, 
+64 GB)"]`).click()])
+
+
+Note: Concurrent Approach is Preferred in Playwright because it ensures no events are missed, 
+even when actions run fast.
+
+context.pages();
+---------------
+Returns all open pages in the context
+
+page.bringToFront()
+--------------------
+Brings a tab to the foreground and makes it the active page, but does not close it — used when 
+multiple tabs are open and you want to interact with a specific one.
+
+swtich -> child window
+
+page.close()
+------------
+
+Closes the current tab/page completely and removes it from the browser context — used when the tab 
+is no longer needed.
+
+
+Classroom Activity 2 : Playwright Window Handling
+
+Application: https://www.leafground.com/window.xhtml
+
+Objective: Handle a single child window and interact with elements in the child page.
+Steps
+
+1. Launch the URL:
+   https://www.leafground.com/window.xhtml
+2. Handle the single window scenario.
+   - Click Open.
+   - Capture the newly opened child page.
+   - Print the title of the main page.
+   - Print the title of the child page.
+3. Switch to the child page.
+4. Inspect the Email field and enter your email address.
+5. Inspect the Message field and enter:
+   "Playwright window handling"
+
+
