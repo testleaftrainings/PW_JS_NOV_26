@@ -1,0 +1,314 @@
+Session Agenda for Week5 Day1 :
+
+Data Parameterization
+Reading data from ENV file
+Hooks
+Test Annotations
+
+Data Parameterization with Env file
+-----------------------------------
+
+A .env file (short for environment file) is a simple text file used to store environment 
+variables in the form of key-value pairs.
+
+It is commonly used in projects to separate configuration data (like URLs, API keys, database 
+credentials, secrets) from the actual application code.
+
+Syntax:
+-------
+Sample ENV (config.env)
+
+APP_URL=https://example.com
+USERNAME=demoUser
+PASSWORD=securePass123
+
+Step 1:
+Install dotenv command: npm install dotenv 
+
+Step 2:
+Create a .env file under Data folder.
+
+Step 3:
+Create a .spec.ts and import data from env file to test script. 
+
+Step 4:
+Use the imported data in your test cases for validation.
+
+Step 5:
+Run the test to see data-driven testing in action.
+
+To set the environment in terminal:
+-----------------------------------
+
+(Windows vs macOS)
+
+Action	     Windows (PowerShell)	       macOS / Linux
+Set env	    $env:envFile="Qa"	           export envFile=Qa
+Check env	  $env:envFile	               echo $envFile
+Unset env	  $env:envFile=""	             unset envFile
+
+
+Classroom Activity: Data Parameterization Using .env
+
+URL: https://leaftaps.com/opentaps/control/main
+
+Credentials
+-----------
+
+Username: democsr2
+Password: crmsfa
+
+Username: democsr
+Password: crmsfa
+
+Username: demosalesmanager
+Password: crmsfa
+
+Instructions
+------------
+
+Create the folder utils/data.
+Create a .env file inside the utils/data folder.
+Store the application URL, username, and password in the .env file.
+Create a Playwright test that reads the values from the .env file and logs in to the Salesforce application.
+---------------------------------------------------------------------------------------------------------
+
+
+Hooks(pre-conditions and post-conditions)
+-----------------------------------------
+Hooks are special methods in Playwright that execute before or after test execution to handle 
+setup and cleanup activities, thereby controlling the execution flow.
+
+Types of Hooks:
+---------------
+
+1) test.beforeAll
+→ Executes once before all tests in a file
+  Used for global setup (ex: data connectivity or test data setup)
+
+2) test.beforeEach
+→ Executes before every test
+  Used for common pre-conditions (ex: login and navigation)
+
+3) test modules
+
+4) test.afterEach
+→ Executes after every test
+  Used for cleanup (ex: logout, clearing data, screenshots on failure)
+
+5) test.afterAll
+→ Executes once after all tests
+  Used for global cleanup (ex: closing connections, removing test data)
+
+Test Annotations:
+-----------------
+Test annotations are used to configure the behavior of a test during execution
+
+test.only() -> Execute only this test and ignore the rest.
+ex:
+test.only('test name', async ({ page }) => {
+   // test steps
+});
+
+
+test.skip() -> is a Playwright test annotation used to skip a specific test, so Playwright will 
+not execute it.
+ex:
+test.skip('test name', async ({ page }) => {
+   // test steps
+});
+
+
+test.fail() -> is a Playwright test annotation used when you expect the test to fail.
+ex:
+test.fail('test name', async ({ page }) => {
+   // test steps
+});
+
+Note:
+-----
+If the test fails → Playwright marks it as passed (because failure was expected).
+If the test passes → Playwright marks it as failed.
+
+
+test.fixme() -> is a Playwright test annotation used when a test is known to be broken or not 
+ready, and you want Playwright to skip it temporarily
+ex:
+test.fixme('test name', async ({ page }) => {
+  // test steps
+});
+
+
+test.use() -> override context /test.use() is used to apply specific configuration settings for a
+test or group of tests
+ex:
+test.use({ storageState: 'loginAuth.json' });
+
+test('Open Home Page', async ({ page }) => {
+  await page.goto('https://example.com/home');
+});
+
+
+
+test.info -> it shows additional information/metadata about the test during execution of test.
+import { test, expect } from '@playwright/test';
+
+test('Login Test', async ({ page }) => {
+
+  console.log(test.info().title);      //Login Test
+
+  await page.goto('https://example.com');
+});  
+
+
+
+test.slow-> Playwright test annotation used to mark a test as slow, so Playwright increases the 
+timeout for that test.
+
+ex:
+import { test, expect } from '@playwright/test';
+test('Slow loading page test', async ({ page }) => {
+
+  test.slow(); // marks this test as slow
+
+  await page.goto('https://example.com');
+  await page.waitForTimeout(20000); // simulate slow operation
+});
+
+
+test.describe() -> test.describe() in Playwright is used to group multiple related tests together.
+ex:
+test.describe('Group Name', () => {
+
+  test('Test 1', async ({ page }) => {
+    // steps
+  });
+
+  test('Test 2', async ({ page }) => {
+    // steps
+  });
+});
+
+
+test.describe.config({mode:'parallel'}):
+---------------------------------------
+Used in Playwright to run all tests inside the describe block in parallel.
+ex:  
+import { test, expect } from '@playwright/test';
+
+test.describe('Leads Module', () => {
+
+  test.describe.configure({ mode: 'parallel' });
+
+  test('Create Lead', async ({ page }) => {
+    console.log('Create Lead Test');
+  });
+
+  test('Edit Lead', async ({ page }) => {
+    console.log('Edit Lead Test');
+  });
+});
+
+
+test.describe.config({mode:'serial'}):
+-------------------------------------
+Runs all tests inside the describe block one after another in sequential order.
+ex:
+import { test, expect } from '@playwright/test';
+
+test.describe('Leads Workflow', () => {
+
+  test.describe.configure({ mode: 'serial' });
+
+  test('Create Lead', async ({ page }) => {
+    console.log('Lead Created');
+  });
+
+  test('Edit Lead', async ({ page }) => {
+    console.log('Lead Edited');
+  });
+});
+
+
+test.describe.config({mode:'default'}):
+---------------------------------------
+
+means Playwright will use the standard execution behavior
+
+import { test, expect } from '@playwright/test';
+
+test.describe('Leads Module', () => {
+
+  test.describe.configure({ mode: 'default' });
+
+  test('Create Lead', async ({ page }) => {
+    console.log('Create Lead Test');
+  });
+
+  test('Edit Lead', async ({ page }) => {
+    console.log('Edit Lead Test');
+  });
+
+  test('Delete Lead', async ({ page }) => {
+    console.log('Delete Lead Test');
+  });
+
+});
+
+Qucik Comparision
+-----------------
+
+| Mode       | Execution                        | Dependency  | Failure Behavior                                       | Retries Behavior                                         |
+| ---------- | -------------------------------- | ----------- | ------------------------------------------------------ | -------------------------------------------------------- |
+| `parallel` | Tests run **simultaneously**     | Independent | One test failure **does not affect others**            | Only the **failed test is retried**                      |
+| `serial`   | Tests run **one after another**  | Dependent   | If one test **fails**, remaining tests **are skipped** | The **entire serial suite restarts from the first test** |
+| `default`  | Normal Playwright behavior       | Independent | One test failure **does not affect others**            | Only the **failed test is retried**                      |
+
+
+
+Playwright – Grep(Goabal Representation):
+-----------------------------------------
+
+1. What is Grep?
+
+- Grep is a test filtering mechanism in Playwright.
+
+- It is used to execute specific test cases based on matching text or tags in test titles.
+- It supports Regular Expressions (RegEx).
+
+2. Commands to Use
+
+"npx playwright test --grep ""Login"""	Runs tests containing Login
+"npx playwright test --grep ""@smoke"""	Runs smoke tests
+"npx playwright test --grep ""@regression"""	Runs regression tests
+"npx playwright test --grep-invert ""@smoke"""	Excludes smoke tests
+"npx playwright test --grep ""Login\|Logout"""	Runs Login or Logout tests
+
+3. Uses of Grep
+
+- Execute specific test cases without modifying test scripts.
+- Run smoke or regression test suites.
+- Include or exclude tests based on tags.
+- Save execution time by running only the required tests.
+- Useful in CI/CD pipelines.
+
+4. Limitations
+
+- Grep matches test titles, not test logic or steps.
+- Tags must be included in test titles (or describe titles).
+- Incorrect or inconsistent tag naming may result in unexpected test selection.
+- It does not automatically categorize tests; we need to define and maintain tags.
+- Regular expression patterns must be written correctly.
+
+5. Example
+test('Login with valid credentials @smoke', async ({ page }) => {
+    // Test steps
+});
+
+test('Verify logout functionality @regression', async ({ page }) => {
+    // Test steps
+});
+
+
+6. To execute only smoke tests:
+npx playwright test --grep "@smoke"
