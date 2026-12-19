@@ -1,0 +1,469 @@
+Session Agenda for Week6 Day1 :
+
+Introduction to OOPs
+Access Modifiers[Encapsulation]
+Break out
+Inheritance
+Polymorphism
+Abstraction
+Breakout
+
+
+OOPs:
+----
+
+OOP (Object-Oriented Programming) is a programming method that structures software by designing 
+objects, where each object contains data (properties) and behavior (methods)
+
+4 pillars of OOPs:
+------------------
+
+1. Encapsulation: Bundling data and the methods that operate on that data into a single unit 
+(class) and restricting access using access modifiers.
+
+2. Inheritance: A mechanism where a new class (child class) inherits properties and behaviors 
+from an existing class (parent class), allowing for code reusability and the creation of 
+hierarchical relationships.
+
+3. Polymorphism: The ability of different classes to be treated as instances of the same class 
+through a common interface,often achieved through method overriding or method overloading.
+
+4. Abstraction: The process of hiding the complex implementation details and showing only the 
+necessary features
+
+Features of OOPs:
+-----------------
+1. Reusable
+2. Maintainable
+3. Readable
+4. Scalable
+
+Class:
+------
+
+> Template/blueprint for creating an object.
+> variables(properties) and methods are the members of the class.
+
+>> Property: Stores the data about an object
+ex: car 
+door
+engine
+
+>> method(): function inside a class that defines action of the object.
+ex: car
+close()
+accelerate()
+
+
+> Object:
+---------
+
+ refers to instance of the class.
+
+let obj=new classname()
+
+> Constructor()->Constructor is a special method in a class used to initialize object properties 
+automatically when an object is created.
+
+types
+-----
+
+1) Default Constructor()
+
+Constructor without parameters.
+
+ex:class Employee {
+  constructor() {
+    console.log("Default Constructor Called");
+  }
+}
+
+let obj1 = new Employee()
+
+
+2) Parameterized Constructor()
+
+Constructor with parameters to pass values during object creation.
+
+class Employee {
+  name:string="sindu"
+
+  constructor(empName:string) {
+    this.name = empName;
+    console.log(this.name);
+  }
+}
+
+let obj2 = new Employee("Sindhu");
+
+
+Access Modifiers:
+-----------------
+
+Access Modifiers control visibility of properties and methods in a class.
+
+1. Public (default): Accessible everywhere
+
+Ex: public name:string = "Sindhu"
+
+2. Private: Accessible only inside same class, access to the property from outside the class can be
+ controlled through get and set methods.
+
+EX: private salary:number = 50000;
+
+3. Protected: Accessible inside the class and inherited child class through extends keyword.
+
+Ex: 
+class Parent {
+  protected age:number = 25;
+}
+
+class Child extends Parent {
+  show() {
+    console.log(this.age);//read data before modification
+    this.age=30 // modify the data
+     console.log(this.age) //read data after modification
+  }
+}
+
+4. readonly : constant/final --> cannot change the assigned value
+
+Ex: public readonly esalary = 20000//avail everywhere but readonly
+
+5. static: belongs to the class and not to the object --> can be accessed without creating the 
+object of the class.
+
+Ex: private static email = "www.gmail.com" //explicit access modifier
+    static email = "www.gmail.com"  //default public
+
+//can be accessed using classname
+console.log(classname.email)
+
+Note: 1. Always use explicit modifiers that makes code more readable and maintainable
+      2. Static members are not inherited, but they are accessible in the child class using the 
+      parent or child Class name, not through object or this keyword.
+
+
+
+Q] When do we use static in a TypeScript framework?
+
+We use static when the data or behavior is:
+
+Common for the entire framework
+Does NOT depend on object state
+Utility / helper / configuration
+Shared across tests, pages, or services
+
+Static for Constants & Configuration
+Use case:
+
+URLs
+Timeouts
+
+class Config {
+  static BASE_URL = "https://leaftaps.com";
+  static TIMEOUT = 5000;
+}
+
+ex:
+Usage (no object needed)
+await page.goto(Config.BASE_URL);
+
+
+Single source of truth
+Easy to maintain
+
+
+Classroom Activity 1:
+--------------------
+
+Create method add() as public, sub() as private, mul() as protected and try to access it outside
+the class.
+
+
+Inheritance:
+------------
+
+Inheritance is the process where a child class acquires properties and methods from a parent class
+for code reusability.
+
+extend is the keyword used to inherit the class properties and methods.
+
+Features:
+---------
+
+Code Reusability
+Avoids code duplication
+Easy maintenance
+Supports method overriding
+Helps achieve runtime polymorphism
+
+1. Single Inheritance :
+When one child class inherits from one parent class
+
+Parent
+  ↓
+Child
+
+EX:
+class Parent {}
+
+class Child extends Parent {}
+
+
+2. Multilevel Inheritance :
+When a class inherits from a class that already inherits from another class.
+
+Grandparent
+     ↓
+   Parent
+     ↓
+   Child
+
+ex:
+class Grandparent {}
+
+class Parent extends Grandparent {}
+
+class Child extends Parent {}
+
+
+3. Hierarchical inheritance 
+ When multiple child classes inherit from the same parent class.
+
+       Parent
+       /    \
+   Child1  Child2
+
+ex:
+class Parent {}
+
+class Child1 extends Parent {}
+
+class Child2 extends Parent {}
+ 
+
+4. Hybrid Inheritance
+A combination of two or more types of inheritance, such as multilevel + hierarchical inheritance.
+
+       Grandparent
+            ↓
+          Parent
+          /    \
+      Child1  Child2
+
+Here, multilevel + hierarchical inheritance is combined.
+
+
+5.Multiple Inheritance
+When a single child class inherits from more than one parent class.
+
+Parent1 ──┐
+          ↓
+        Child
+          ↑
+Parent2 ──┘
+
+TypeScript does not support multiple inheritance using classes:
+
+ex: 
+
+class Parent1 {}
+class Parent2 {}
+
+// Not allowed
+class Child extends Parent1, Parent2 {}
+
+However, TypeScript can achieve similar behavior using interfaces:
+
+interface Parent1 {
+    method1(): void;
+}
+
+interface Parent2 {
+    method2(): void;
+}
+
+class Child implements Parent1, Parent2 {
+
+    method1() {
+        console.log("Parent 1");
+    }
+
+    method2() {
+        console.log("Parent 2");
+    }
+}
+
+ClassRoom Activity 3 :
+---------------------
+
+Parent file
+Create class Browser
+Create 2 methods browserType(),browserVersion()
+
+1st Child file
+Create class Chrome 
+Create 1 method launchBrowser
+Create object for Chrome
+
+2nd Child file
+Create class Edge
+Create 1 method launchBrowser
+Create object for Edge
+
+
+Polymorphism: Polymorphism is the ability of a method to have different behaviors based on the 
+context or class.
+
+polymorphism->many+forms
+
+types:
+------
+
+1) Method overloading(compile time polymorphism)
+2) Method overriding(runtime polymorphism)
+
+
+Method overloading:
+------------------
+
+Method Overloading means having multiple methods with the same name but different parameters 
+(type, number, or order).
+It allows the same method name to perform different actions based on the input.
+
+TypeScript supports method overloading only at the type level (signatures), not true runtime 
+overloading like Java.
+You can declare multiple method signatures, But only one actual implementation is allowed
+
+
+class Calculator {
+  add(a: number, b: number): number;  //signature
+  add(a: string, b: string): string;  //signature
+
+  // single implementation-1
+  add(a: any, b: any): any {
+    return a + b;
+  }
+}
+
+or
+
+//single implementation-2
+add(a: number | string, b: number | string): number | string {
+
+if (typeof a === "number" && typeof b === "number") {
+return a + b;
+ } else {
+  return a.toString() + b.toString();
+ }
+ }
+
+const c = new Calculator();
+console.log(c.add(5, 10));       // 15
+console.log(c.add("Hi ", "All"))// Hi All
+
+
+
+Method overriding:
+------------------
+Method overriding is achieved using inheritance, where a child class provides its own implementation
+for a method with the same name and parameters as defined in the parent class.
+
+//Different browsers behave differently
+
+class Browser {
+    launch() {
+        console.log("Launching browser");
+    }
+}
+
+class Chrome extends Browser {
+    launch() {
+        console.log("Launching Chrome browser");
+    }
+}
+
+class Edge extends Browser {
+    launch() {
+        console.log("Launching Edge browser");
+    }
+}
+
+let ch=new Chrome()
+ch.launch()
+
+
+Classroom 3: Method overloading and Method overriding
+
+Overloading
+Create a class TextBox and implement method overloading for fill() with the following signatures:
+
+fill(text: string)
+fill(text: string, locator: string)
+Ensure a single implementation handles both cases appropriately.
+
+Overriding
+Create a parent class Browser with a method browserVersion().
+Create a child class Chrome that overrides browserVersion() and prints a specific browser version.
+
+
+Abstraction:
+------------
+
+Abstraction means hiding implementation details and showing only essential functionality
+
+Reduce complexity
+Improves maintainability
+
+Ex: we use click and fill methods in the Automation Script
+  Abstraction is achieved by hiding locators and low-level implementation inside classes
+  (abstract/base classes) and exposing only business-level methods like login(), search().
+
+
+
+Abstraction-> contains interface, abstract class, concrete/normal class
+
+Interface -> fully abstract method -> we cannot have implemented methods
+interface can only extend another interface
+
+abstract class -> partial implementation-> contains both implemented and unimplemented methods
+0 to 100% abstract method
+we cannot create object for the abstract class
+we use abstract keyword followed by abstract class and abstract methods
+abstract class can extend another abstrace class
+abstract class can implement interface
+ 
+ EX:
+
+abstract class BasePage {
+    abstract login(user: string, pass: string): void;
+}
+
+class LoginPage extends BasePage {
+
+    login(user: string, pass: string): void {
+        console.log("Fill username");
+        console.log("Fill password");
+        console.log("Click login");
+    }
+}
+
+let page = new LoginPage();
+page.login("admin", "123");
+
+
+
+Classroom Activity 4:
+
+create abstract class 
+fill() -> implement
+clear()->implement
+locator()-> unimplement
+frame() -> unimplement
+
+create another concrete class 
+-> implement methods
+-> create object and call the methods
+
+
